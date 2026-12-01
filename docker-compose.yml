@@ -1,0 +1,22 @@
+# Tuỳ chọn: chạy MySQL bằng Docker. Backend và frontend chạy trên máy (xem README).
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: china-connect-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-china_connect}
+      MYSQL_USER: ${DB_USER:-china_connect}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Điền DB_PASSWORD trong .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Điền MYSQL_ROOT_PASSWORD trong .env}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      - "127.0.0.1:${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 10
+volumes:
+  mysql-data:
